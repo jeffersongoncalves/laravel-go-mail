@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/jeffersongoncalves/laravel-go-webhook-signatures v0.1.0
 	github.com/vanng822/go-premailer v1.39.0
-	go.laravel.com v0.3.0
+	go.laravel.com v0.4.0
 )
 
 require (
