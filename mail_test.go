@@ -946,16 +946,16 @@ func TestTemplateMailRespectsLocaleActivityAndSwitch(t *testing.T) {
 	ctx := client.Context()
 	tpl := welcome(t, ctx, "welcome")
 	m := must[laravelmail.TemplateMail](t)(laravelmail.LoadTemplateMail(ctx, "welcome", obj{"name": "Ann"}))
-	if m.WithLocale("pt_BR").Build().Subject != "Bem-vindo Ann" {
+	if m.WithLocale("pt_BR").Build(ctx).Subject != "Bem-vindo Ann" {
 		t.Error("locale")
 	}
 	check(t, model.Update(ctx, &tpl, db.Values{"is_active": false}))
 	inactive := must[laravelmail.TemplateMail](t)(laravelmail.LoadTemplateMail(ctx, "welcome", nil))
-	if inactive.Template != nil || inactive.Build().Subject != "" {
+	if inactive.Template != nil || inactive.Build(ctx).Subject != "" {
 		t.Error("inactive template used")
 	}
 	injected := laravelmail.NewTemplateMail(ctx, "whatever", obj{"name": "Bo"}).UseTemplate(tpl)
-	if injected.Build().Subject != "Welcome Bo" {
+	if injected.Build(ctx).Subject != "Welcome Bo" {
 		t.Error("injected template")
 	}
 
@@ -974,7 +974,7 @@ func TestAddsListUnsubscribeHeadersWhenEnabled(t *testing.T) {
 	})
 	ctx := client.Context()
 	welcome(t, ctx, "welcome")
-	msg := must[laravelmail.TemplateMail](t)(laravelmail.LoadTemplateMail(ctx, "welcome", nil)).To("a+b@example.com").Build()
+	msg := must[laravelmail.TemplateMail](t)(laravelmail.LoadTemplateMail(ctx, "welcome", nil)).To("a+b@example.com").Build(ctx)
 	if got := msg.Headers["List-Unsubscribe"]; got != "<https://acme.test/unsubscribe?email=a%2Bb%40example.com>, <mailto:unsubscribe@acme.test?subject=unsubscribe>" {
 		t.Errorf("List-Unsubscribe = %s", got)
 	}
@@ -984,7 +984,7 @@ func TestAddsListUnsubscribeHeadersWhenEnabled(t *testing.T) {
 
 	off := newApp(t, nil)
 	welcome(t, off.Context(), "welcome")
-	msg = must[laravelmail.TemplateMail](t)(laravelmail.LoadTemplateMail(off.Context(), "welcome", nil)).To("a@example.com").Build()
+	msg = must[laravelmail.TemplateMail](t)(laravelmail.LoadTemplateMail(off.Context(), "welcome", nil)).To("a@example.com").Build(ctx)
 	if _, ok := msg.Headers["List-Unsubscribe"]; ok {
 		t.Error("unsubscribe off but sent")
 	}

@@ -187,7 +187,7 @@ func (m TemplateMail) To(email string) TemplateMail {
 }
 
 // Build renders the template. A CSS inlining failure sends the HTML as written.
-func (m TemplateMail) Build() mail.Message {
+func (m TemplateMail) Build(ctx context.Context) mail.Message {
 	msg := mail.Message{Headers: map[string]string{}}
 	if m.Recipient != "" {
 		msg.To = []mail.Address{mail.Addr(m.Recipient)}
